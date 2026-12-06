@@ -49,10 +49,7 @@ RUN composer install --no-dev --no-interaction --prefer-dist --no-scripts --opti
 # Copy application source
 COPY . .
 
-# Finish Composer autoload optimization and package discovery without dev packages
-RUN composer dump-autoload --no-dev --optimize --classmap-authoritative
-
-# Ensure Laravel writable directories exist with proper Apache ownership
+# Ensure Laravel writable directories exist BEFORE running package:discover
 RUN mkdir -p \
         storage/app/private \
         storage/app/public \
@@ -64,6 +61,10 @@ RUN mkdir -p \
         bootstrap/cache \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
+
+# Finish Composer autoload optimization and package discovery without dev packages
+RUN composer dump-autoload --no-dev --optimize --classmap-authoritative \
+    && chown -R www-data:www-data storage bootstrap/cache
 
 # Install container startup script
 COPY docker/entrypoint.sh /usr/local/bin/wpprms-entrypoint.sh
