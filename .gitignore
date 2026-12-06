@@ -1,0 +1,53 @@
+# Confidential environment files
+.env
+.env.*
+!.env.example
+
+# Dependencies
+/node_modules
+/vendor
+/auth.json
+
+# Local runtime databases
+/database/*.sqlite
+/database/*.sqlite-*
+
+# Generated builds, caches, and runtime artifacts
+/public/build
+/public/fonts-manifest.dev.json
+/public/hot
+/public/storage
+/bootstrap/cache/*.php
+/storage/*.key
+/storage/logs/*.log
+/storage/pail
+/storage/app/private/*
+!/storage/app/private/.gitignore
+/storage/framework/cache/data/*
+/storage/framework/sessions/*
+/storage/framework/views/*
+*.log
+.phpunit.result.cache
+/.phpunit.cache
+
+# AI development-support & local IDE configuration
+/.claude
+/CLAUDE.md
+/AGENTS.md
+/.mcp.json
+/boost.json
+/.codex
+/.cursor/
+/.idea
+/.nova
+/.vscode
+/.zed
+.phpactor.json
+_ide_helper.php
+Homestead.json
+Homestead.yaml
+
+# OS metadata and local archive packages
+.DS_Store
+Thumbs.db
+*.zip

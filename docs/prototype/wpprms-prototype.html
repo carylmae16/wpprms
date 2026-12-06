@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WPPRMS — Interactive System Prototype (V1 + V2)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    :root {
+      --brand: #0f4c2e;
+      --brand-dark: #062114;
+      --accent: #eab308;
+      --canvas: #f3f6f5;
+      --card-bg: #ffffff;
+      --muted-bg: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --subtext: #64748b;
+    }
+    [data-theme="dark"] {
+      --canvas: #0b1411;
+      --card-bg: #111d19;
+      --muted-bg: #162620;
+      --border: #20362e;
+      --text: #f1f5f9;
+      --subtext: #94a3b8;
+    }
+    body {
+      background: var(--canvas);
+      color: var(--text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+    h1, h2, h3, h4, h5, h6, .font-display { font-family: 'Plus Jakarta Sans', 'Inter', sans-serif; letter-spacing: -0.02em; }
+    [data-theme="dark"] .text-dark { color: #f1f5f9 !important; }
+    [data-theme="dark"] .text-muted { color: #94a3b8 !important; }
+    [data-theme="dark"] .bg-white { background-color: var(--card-bg) !important; }
+    [data-theme="dark"] .bg-light { background-color: var(--muted-bg) !important; color: #e2e8f0 !important; }
+    [data-theme="dark"] .border { border-color: var(--border) !important; }
+    [data-theme="dark"] .table { --bs-table-bg: transparent; --bs-table-color: #e2e8f0; --bs-table-hover-bg: rgba(255,255,255,0.035); border-color: var(--border); }
+    [data-theme="dark"] .table thead th { background: #14241e; color: #94a3b8; border-color: var(--border); }
+    [data-theme="dark"] .form-select, [data-theme="dark"] .form-control { background: #162620; border-color: #29443a; color: #f1f5f9; }
+    [data-theme="dark"] .modal-content { background: var(--card-bg); border-color: var(--border); color: var(--text); }
+
+    .sidebar {
+      width: 274px; height: 100vh;
+      background: linear-gradient(180deg, #0f4c2e 0%, #093520 55%, #062114 100%);
+      color: #fff; position: fixed; top: 0; left: 0;
+      display: flex; flex-direction: column;
+      box-shadow: 4px 0 28px rgba(4, 24, 15, 0.2);
+      z-index: 1040;
+    }
+    .brand-mark {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: linear-gradient(135deg, #facc15 0%, #ca8a04 100%);
+      color: #072a19; display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 800; box-shadow: 0 4px 14px rgba(234, 179, 8, 0.34);
+    }
+    .sidebar-scroll { flex: 1; overflow-y: auto; padding: 0.5rem 0.72rem 1.25rem; }
+    .sidebar .nav-section { font-size: .67rem; text-transform: uppercase; letter-spacing: .11em; color: rgba(255,255,255,.45); padding: 1rem .75rem .35rem; font-weight: 700; }
+    .sidebar .nav-link {
+      color: rgba(255,255,255,.82); padding: .6rem .85rem; margin-bottom: 3px; border-radius: 11px;
+      display: flex; align-items: center; gap: .72rem; cursor: pointer; font-size: .87rem; font-weight: 500;
+      transition: all 0.16s ease;
+    }
+    .sidebar .nav-link:hover { background: rgba(255,255,255,.1); color: #fff; transform: translateX(2px); }
+    .sidebar .nav-link.active {
+      background: linear-gradient(90deg, rgba(250, 204, 21, 0.2) 0%, rgba(255, 255, 255, 0.12) 100%);
+      box-shadow: inset 3px 0 0 var(--accent); color: #fff; font-weight: 600;
+    }
+    .sidebar .nav-link.active i { color: #fde047; }
+
+    .main { margin-left: 274px; min-height: 100vh; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 1020;
+      background: var(--card-bg); border-bottom: 1px solid var(--border);
+      padding: 0.82rem 1.75rem;
+    }
+    .card {
+      background: var(--card-bg); border: 1px solid var(--border); border-radius: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04), 0 6px 18px rgba(15, 23, 42, 0.025);
+      overflow: hidden;
+    }
+    .card-header { background: var(--card-bg); border-bottom: 1px solid var(--border); padding: 0.95rem 1.25rem; }
+    .kpi-card { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+    .kpi-card:hover { transform: translateY(-3px); box-shadow: 0 12px 26px rgba(15, 23, 42, 0.09); }
+    .kpi-icon { width: 44px; height: 44px; border-radius: 12px; display: inline-flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+    .table thead th { font-size: 0.71rem; text-transform: uppercase; letter-spacing: 0.06em; color: #475569; background: #f8fafc; padding: 0.75rem 1rem; }
+    .table tbody td { padding: 0.85rem 1rem; vertical-align: middle; }
+    code { background: rgba(21,128,61,0.1); color: #15803d; padding: 0.15rem 0.42rem; border-radius: 6px; font-size: 0.8rem; }
+    [data-theme="dark"] code { color: #6ee7b7; }
+    .badge { border-radius: 999px; font-weight: 600; padding: 0.36em 0.68em; }
+    .screen { display: none; animation: fadeUp 0.22s ease-out; }
+    .screen.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Vertical Timeline */
+    .timeline { position: relative; padding-left: 2rem; }
+    .timeline::before { content: ""; position: absolute; left: 11px; top: 8px; bottom: 8px; width: 2px; background: linear-gradient(180deg, #15803d, #ca8a04); }
+    .timeline-item { position: relative; padding-bottom: 1.15rem; }
+    .timeline-item:last-child { padding-bottom: 0; }
+    .timeline-dot {
+      position: absolute; left: -2rem; top: 2px; width: 24px; height: 24px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center; font-size: 0.7rem; font-weight: 700; color: #fff;
+    }
+
+    @media (max-width: 991px) {
+      .sidebar { position: static; width: 100%; height: auto; }
+      .main { margin-left: 0; }
+    }
+  </style>
+</head>
+<body>
+<aside class="sidebar">
+  <div class="p-3 border-bottom border-white border-opacity-10">
+    <div class="d-flex align-items-center gap-3">
+      <span class="brand-mark font-display">WP</span>
+      <div>
+        <div class="font-display fw-bold lh-1" style="font-size: 1.05rem;">WPPRMS</div>
+        <small class="text-white-50 d-block mt-1" style="font-size:.69rem;">Interactive Prototype (V1 + V2)</small>
+      </div>
+    </div>
+  </div>
+  <div class="sidebar-scroll">
+    <nav class="nav flex-column">
+      <div class="nav-section">Overview</div>
+      <a class="nav-link active" onclick="showScreen('dashboard', this)"><i class="bi bi-grid-1x2-fill"></i> Dashboard</a>
+      <a class="nav-link" onclick="showScreen('trace', this)"><i class="bi bi-diagram-3-fill"></i> End-to-End Trace</a>
+
+      <div class="nav-section">Version 1 · Procurement</div>
+      <a class="nav-link" onclick="showScreen('ppmp', this)"><i class="bi bi-file-earmark-text-fill"></i> PPMP &amp; Validation</a>
+      <a class="nav-link" onclick="showScreen('app', this)"><i class="bi bi-layers-fill"></i> APP Consolidation</a>
+      <a class="nav-link" onclick="showScreen('pr', this)"><i class="bi bi-cart-check-fill"></i> PR &amp; PO Monitoring</a>
+
+      <div class="nav-section">Version 2 · Property Cycle</div>
+      <a class="nav-link" onclick="showScreen('inventory', this)"><i class="bi bi-clipboard-check-fill"></i> Delivery, IAR &amp; Stock</a>
+      <a class="nav-link" onclick="showScreen('issuance', this)"><i class="bi bi-person-badge-fill"></i> Issuance &amp; Accountability</a>
+      <a class="nav-link" onclick="showScreen('disposal', this)"><i class="bi bi-trash3-fill"></i> Disposal Management</a>
+    </nav>
+  </div>
+  <div class="p-3 border-top border-white border-opacity-10 small text-white-50" style="font-size: 0.72rem; background: rgba(0,0,0,0.16);">
+    <i class="bi bi-shield-check text-warning me-1"></i>RA 12009 · COA Circular 2022-004 · JC 2024-1
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <h5 class="mb-0 fw-bold text-dark">WPPRMS — Integrated Prototype</h5>
+      <small class="text-muted">One Application · Shared 40-Table Database · 5-Role RBAC</small>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <select id="roleSelect" class="form-select form-select-sm" style="width: 245px; border-radius: 10px;" onchange="updateRoleBanner()">
+        <option value="admin">1. System Administrator</option>
+        <option value="enduser" selected>2. Requesting Office / End-User</option>
+        <option value="procurement">3. Procurement / BAC Personnel</option>
+        <option value="custodian">4. Supply &amp; Property Custodian</option>
+        <option value="approver">5. Approving Authority</option>
+      </select>
+      <button type="button" class="btn btn-outline-secondary btn-sm" id="protoThemeToggle" style="border-radius: 10px;" title="Toggle Dark Mode">
+        <i class="bi bi-moon-stars" id="protoThemeIcon"></i>
+      </button>
+    </div>
+  </header>
+
+  <main class="p-4 flex-grow-1" style="max-width: 1420px; width: 100%;">
+    <div id="roleBanner" class="alert alert-success d-flex align-items-center justify-content-between flex-wrap gap-2 py-2 px-3 mb-4 small" style="border-radius: 12px;">
+      <div><i class="bi bi-person-check-fill me-2"></i><strong>Active Role Preview:</strong> <span id="roleBannerText">Role 2: Requesting Office / End-User (Accounting Office — Juan Dela Cruz)</span></div>
+      <span class="badge bg-success text-white" id="roleGateBadge">Can Prepare PPMP · Acknowledge PAR · Report Unserviceable</span>
+    </div>
+
+    <!-- DASHBOARD -->
+    <section id="dashboard" class="screen active">
+      <div class="card border-0 mb-4" style="background: radial-gradient(circle at 85% 20%, rgba(250, 204, 21, 0.2), transparent 38%), linear-gradient(135deg, #0f4c2e 0%, #14532d 55%, #062114 100%); color: #fff;">
+        <div class="card-body p-4 d-flex flex-wrap justify-content-between align-items-center gap-3">
+          <div>
+            <span class="badge mb-2" style="background: rgba(250, 204, 21, 0.22); color: #fde047;">Interactive V1 + V2 Walkthrough</span>
+            <h4 class="fw-bold mb-1">Unified Procurement-to-Property Lifecycle</h4>
+            <p class="small mb-0" style="color: rgba(255,255,255,0.8); max-width: 640px;">
+              Switch roles in the top-right selector and test live control gates—including duplicate-free APP consolidation, IAR accept-only inventory posting, electronic PAR acknowledgment, and mandatory Disposal authorization.
+            </p>
+          </div>
+          <button class="btn btn-warning fw-semibold btn-sm px-3 py-2" style="border-radius: 10px;" onclick="showScreen('trace', document.querySelectorAll('.sidebar .nav-link')[1])">
+            <i class="bi bi-diagram-3-fill me-1"></i>Explore Cradle-to-Grave Trace
+          </button>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-6 col-xl-3">
+          <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><small class="text-muted fw-medium">Submitted PPMPs (V1)</small><div class="font-display fs-2 fw-bold text-success mt-1">14</div><small class="text-muted">12 Approved · 2 Returned</small></div>
+            <span class="kpi-icon" style="background:rgba(21,128,61,0.12);color:#15803d;"><i class="bi bi-file-earmark-text-fill"></i></span>
+          </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><small class="text-muted fw-medium">Active PRs / POs (V1)</small><div class="font-display fs-2 fw-bold text-primary mt-1">9</div><small class="text-muted">5 POs Ready for Delivery</small></div>
+            <span class="kpi-icon" style="background:rgba(37,99,235,0.12);color:#2563eb;"><i class="bi bi-cart-check-fill"></i></span>
+          </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><small class="text-muted fw-medium">Tracked Properties (V2)</small><div class="font-display fs-2 fw-bold text-dark mt-1">128</div><small class="text-muted">ICS (&lt; &#8369;50k) &amp; PAR (&ge; &#8369;50k)</small></div>
+            <span class="kpi-icon" style="background:rgba(15,23,42,0.1);color:#334155;"><i class="bi bi-pc-display"></i></span>
+          </div></div>
+        </div>
+        <div class="col-sm-6 col-xl-3">
+          <div class="card kpi-card h-100"><div class="card-body d-flex justify-content-between align-items-start">
+            <div><small class="text-muted fw-medium">Disposal Batches (V2)</small><div class="font-display fs-2 fw-bold mt-1" style="color:#ca8a04;">3</div><small class="text-muted">1 Pending Authorization</small></div>
+            <span class="kpi-icon" style="background:rgba(202,138,4,0.14);color:#ca8a04;"><i class="bi bi-trash3-fill"></i></span>
+          </div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header fw-semibold d-flex align-items-center gap-2">
+          <i class="bi bi-bar-chart-fill text-success"></i>Annual Budget Allocation vs. Delivery Progress (Sample FY 2026)
+        </div>
+        <div class="card-body d-grid gap-3">
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">Version 1 — Approved PPMPs Consolidated into APP</span><span class="text-muted">86% (12 / 14 Offices)</span></div>
+            <div class="progress" style="height: 10px; border-radius: 99px;"><div class="progress-bar bg-success" style="width: 86%; border-radius: 99px;"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">Version 1 → 2 Bridge — Purchase Orders Accepted via IAR</span><span class="text-muted">64% (&#8369;1.42M / &#8369;2.21M)</span></div>
+            <div class="progress" style="height: 10px; border-radius: 99px;"><div class="progress-bar bg-primary" style="width: 64%; border-radius: 99px;"></div></div>
+          </div>
+          <div>
+            <div class="d-flex justify-content-between small mb-1"><span class="fw-semibold">Version 2 — Issued Properties with Electronic Receipt Acknowledgment</span><span class="text-muted">94% (120 / 128 Units)</span></div>
+            <div class="progress" style="height: 10px; border-radius: 99px;"><div class="progress-bar bg-warning" style="width: 94%; border-radius: 99px;"></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TRACE -->
+    <section id="trace" class="screen">
+      <div class="card">
+        <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+          <div class="fw-semibold"><i class="bi bi-diagram-3-fill text-success me-2"></i>Cradle-to-Grave Asset Trace: <code>WPPRMS-ICT-2026-001</code></div>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Desktop Computer Set · &#8369;58,000 (PPE · PAR)</span>
+        </div>
+        <div class="card-body p-4">
+          <div class="timeline small">
+            <div class="timeline-item">
+              <span class="timeline-dot bg-success">1</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">PPMP Preparation &amp; Validation (V1)</div>
+                <div class="text-muted"><code>PPMP-2026-014</code> submitted by Accounting Office (2 sets, &#8369;58,000 each) &rarr; Validated by Procurement Unit &amp; Approved.</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot bg-success">2</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Duplicate-Free APP Consolidation (V1)</div>
+                <div class="text-muted">Consolidated into <code>APP-2026-FINAL</code> via unique <code>app_ppmp_links</code> constraint (zero double-counting).</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot bg-primary">3</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Procurement Request, BAC Award &amp; Purchase Order (V1)</div>
+                <div class="text-muted"><code>PR-2026-089</code> drawn strictly from approved PPMP/APP balance &rarr; BAC Award &rarr; <code>PO-2026-045</code> issued to Supplier.</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:#0284c7;">4</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Delivery &amp; IAR Acceptance Gate (V2)</div>
+                <div class="text-muted">Supplier delivered 2 units &rarr; Accepted via <code>IAR-2026-031</code> &rarr; Auto-registered PPE unit <code>WPPRMS-ICT-2026-001</code>.</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot bg-warning text-dark">5</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Issuance (PAR) &amp; Dual Accountability (V2)</div>
+                <div class="text-muted">Issued via <code>PAR-2026-019</code> to <strong>Accounting Office</strong> + <strong>Juan Dela Cruz</strong> (Electronically Acknowledged with timestamp &amp; IP).</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot" style="background:#7c3aed;">6</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Immutable Transfer History (V2)</div>
+                <div class="text-muted">Reassigned to <strong>Maria Santos</strong> — Juan's assignment row closed with end date, never overwritten or deleted.</div>
+              </div>
+            </div>
+            <div class="timeline-item">
+              <span class="timeline-dot bg-secondary">7</span>
+              <div class="p-3 rounded-3 border bg-light">
+                <div class="fw-bold text-dark">Surrender, Evidence Inspection &amp; Authorized Disposal (V2)</div>
+                <div class="text-muted">Surrendered unserviceable &rarr; Inspected with photo evidence &rarr; Authorized by Approving Authority (<code>IIRUP-2031-004</code>) &rarr; Public Auction &rarr; Status: <strong>Disposed</strong>.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PPMP -->
+    <section id="ppmp" class="screen">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Version 1 — PPMP Preparation, Checking &amp; Validation</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Maker-Checker Enforced</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>PPMP No.</th><th>Requesting Office</th><th>Rev.</th><th>Est. Budget</th><th>Status</th><th class="text-end">Demo Action</th></tr></thead>
+            <tbody>
+              <tr><td><code>PPMP-2026-014</code></td><td class="fw-semibold text-dark">Accounting Office</td><td>v1</td><td>&#8369;145,600.00</td><td><span class="badge bg-success-subtle text-success border border-success-subtle">Approved</span></td><td class="text-end"><span class="text-muted">Locked</span></td></tr>
+              <tr><td><code>PPMP-2026-015</code></td><td class="fw-semibold text-dark">College of Computer Studies</td><td>v2</td><td>&#8369;320,000.00</td><td><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Returned for Correction</span></td><td class="text-end"><button class="btn btn-sm btn-outline-primary" onclick="showToast('Revision history opened: Missing Q2 unit breakdown remarks.')">View Remarks</button></td></tr>
+              <tr><td><code>PPMP-2026-016</code></td><td class="fw-semibold text-dark">Management Information Systems</td><td>v1</td><td>&#8369;210,500.00</td><td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle" id="ppmp16Status">Under Validation</span></td><td class="text-end"><button class="btn btn-sm btn-success" onclick="validatePpmp()">Validate</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP -->
+    <section id="app" class="screen">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Version 1 — Consolidated APP (Duplicate-Free)</span>
+          <span class="badge bg-primary-subtle text-primary border border-primary-subtle">UNIQUE(app_id, ppmp_item_id)</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>Catalog Code</th><th>Standardized Item</th><th>Merged Qty</th><th>Total Budget</th><th>Source PPMPs</th></tr></thead>
+            <tbody>
+              <tr><td><code>SUP-0001</code></td><td class="fw-semibold text-dark">Bond Paper A4 (80gsm)</td><td>250 reams</td><td class="fw-semibold">&#8369;60,000.00</td><td><span class="badge bg-light text-dark border">5 Approved PPMPs</span></td></tr>
+              <tr><td><code>PPE-0001</code></td><td class="fw-semibold text-dark">Desktop Computer Set</td><td>8 sets</td><td class="fw-semibold">&#8369;464,000.00</td><td><span class="badge bg-light text-dark border">3 Approved PPMPs</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- PR / PO -->
+    <section id="pr" class="screen">
+      <div class="card">
+        <div class="card-header fw-semibold">Version 1 — Procurement Requests &amp; Purchase Orders</div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>PR No.</th><th>Linked PPMP / APP</th><th>PO No.</th><th>Milestone Stage</th></tr></thead>
+            <tbody>
+              <tr><td><code>PR-2026-089</code></td><td>PPMP-2026-014 / APP-2026-FINAL</td><td><code>PO-2026-045</code></td><td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">PO Issued &rarr; Ready for V2 Delivery</span></td></tr>
+              <tr><td><code>PR-2026-090</code></td><td>PPMP-2026-016 / APP-2026-FINAL</td><td>&mdash;</td><td><span class="badge bg-secondary-subtle text-secondary border">BAC Evaluation</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- INVENTORY -->
+    <section id="inventory" class="screen">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Version 2 — Accepted IARs, Stock &amp; Property Registry</span>
+          <span class="badge bg-success-subtle text-success border border-success-subtle">Accepted-Only Inventory Gate</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>Property / Stock ID</th><th>Item</th><th>COA Form</th><th>Source IAR / PO</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td><code>SUP-0001</code></td><td class="fw-semibold text-dark">Bond Paper A4 (80gsm)</td><td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">RIS</span></td><td>IAR-2026-028 / PO-2026-041</td><td><span class="badge bg-success-subtle text-success border border-success-subtle">180 reams on hand</span></td></tr>
+              <tr><td><code>WPPRMS-ICT-2026-001</code></td><td class="fw-semibold text-dark">Desktop Computer Set (SN: SN99201)</td><td><span class="badge bg-success-subtle text-success border border-success-subtle">PAR (&ge; &#8369;50k)</span></td><td>IAR-2026-031 / PO-2026-045</td><td><span class="badge bg-primary-subtle text-primary border border-primary-subtle">Issued</span></td></tr>
+              <tr><td><code>WPPRMS-SEMI-2026-004</code></td><td class="fw-semibold text-dark">All-in-One Ink Tank Printer</td><td><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">ICS (&lt; &#8369;50k)</span></td><td>IAR-2026-032 / PO-2026-046</td><td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">In Stock</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ISSUANCE -->
+    <section id="issuance" class="screen">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Version 2 — Issuance (RIS / ICS / PAR) &amp; Dual Accountability</span>
+          <button class="btn btn-sm btn-outline-success" data-bs-toggle="modal" data-bs-target="#parPreviewModal">
+            <i class="bi bi-printer me-1"></i>Preview Printable PAR
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>Document</th><th>Property / Item</th><th>Accountable Unit</th><th>Accountable Employee</th><th>Acknowledgment</th></tr></thead>
+            <tbody>
+              <tr><td><span class="badge bg-success-subtle text-success border border-success-subtle">PAR</span> <code>PAR-2026-019</code></td><td class="fw-semibold text-dark">Desktop Computer (<code>WPPRMS-ICT-2026-001</code>)</td><td>Accounting Office</td><td>Juan Dela Cruz</td><td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Acknowledged Electronically</span></td></tr>
+              <tr><td><span class="badge bg-info-subtle text-info-emphasis border border-info-subtle">RIS</span> <code>RIS-2026-052</code></td><td class="fw-semibold text-dark">Bond Paper A4 (20 reams)</td><td>Accounting Office</td><td>Juan Dela Cruz</td><td><span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle me-1"></i>Acknowledged Electronically</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- DISPOSAL -->
+    <section id="disposal" class="screen">
+      <div class="card">
+        <div class="card-header d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Version 2 — Disposal Management (Strict Authorization Gate)</span>
+          <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">COA-DBM JC 2024-1</span>
+        </div>
+        <div class="table-responsive">
+          <table class="table table-hover small mb-0 align-middle">
+            <thead><tr><th>Disposal No.</th><th>Form</th><th>Item</th><th>Inspection Evidence</th><th>Status</th><th class="text-end">Gate Action</th></tr></thead>
+            <tbody>
+              <tr>
+                <td><code>IIRUP-2026-001</code></td>
+                <td><span class="badge bg-light text-dark border">IIRUP</span></td>
+                <td class="fw-semibold text-dark">Legacy Desktop Unit (Unserviceable)</td>
+                <td>Uploaded (2 photos, PDF)</td>
+                <td><span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle" id="disposalStatus">Awaiting Authorization</span></td>
+                <td class="text-end"><button class="btn btn-sm btn-success" onclick="authorizeDisposal()">Authorize Disposal</button></td>
+              </tr>
+              <tr>
+                <td><code>IIRUSP-2026-002</code></td>
+                <td><span class="badge bg-light text-dark border">IIRUSP</span></td>
+                <td class="fw-semibold text-dark">Damaged Office Chairs (3 units)</td>
+                <td>Uploaded (inspection report)</td>
+                <td><span class="badge bg-secondary-subtle text-secondary border">Disposed (Public Auction)</span></td>
+                <td class="text-end"><span class="text-muted">Archived</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- Printable PAR Preview Modal -->
+<div class="modal fade" id="parPreviewModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 16px;">
+      <div class="modal-header">
+        <h6 class="modal-title fw-bold"><i class="bi bi-file-earmark-check text-success me-2"></i>Property Acknowledgment Receipt (PAR-2026-019)</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body small">
+        <div class="border rounded-3 p-3 bg-light">
+          <div class="text-center mb-3">
+            <div class="fw-bold text-uppercase">Property Acknowledgment Receipt (COA GAM Appendix 71)</div>
+            <div class="text-muted">WPPRMS Institutional Supply &amp; Property Office</div>
+          </div>
+          <div class="row g-2 mb-3">
+            <div class="col-6"><strong>Accountable Office:</strong> Accounting Office</div>
+            <div class="col-6"><strong>PAR No.:</strong> <code>PAR-2026-019</code></div>
+            <div class="col-6"><strong>Accountable Employee:</strong> Juan Dela Cruz</div>
+            <div class="col-6"><strong>Source IAR / PO:</strong> IAR-2026-031 / PO-2026-045</div>
+          </div>
+          <table class="table table-sm table-bordered mb-2 bg-white">
+            <thead><tr><th>Qty</th><th>Unit</th><th>Description &amp; Serial No.</th><th>Property No.</th><th>Amount</th></tr></thead>
+            <tbody><tr><td>1</td><td>set</td><td>Desktop Computer Set (SN: SN99201)</td><td><code>WPPRMS-ICT-2026-001</code></td><td>&#8369;58,000.00</td></tr></tbody>
+          </table>
+          <div class="text-success fw-semibold mt-2"><i class="bi bi-patch-check-fill me-1"></i>Electronically Acknowledged by Juan Dela Cruz &middot; Immutable Assignment Logged</div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" class="btn btn-sm btn-success" onclick="window.print()"><i class="bi bi-printer me-1"></i>Print Form</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Toast Notification -->
+<div class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+  <div id="liveToast" class="toast align-items-center text-bg-dark border-0" role="alert">
+    <div class="d-flex">
+      <div class="toast-body small" id="toastMsg">Action completed.</div>
+      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast"></button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+const roleMeta = {
+  admin: ['Role 1: System Administrator (Users, Roles, Settings & Audit Logs)', 'Blocked from Transaction Approvals'],
+  enduser: ['Role 2: Requesting Office / End-User (Accounting Office — Juan Dela Cruz)', 'Can Prepare PPMP · Acknowledge PAR · Report Unserviceable'],
+  procurement: ['Role 3: Procurement / BAC Personnel (Unit Validation & BAC Monitoring)', 'Can Validate PPMP · Consolidate APP · Issue PO'],
+  custodian: ['Role 4: Supply & Property Custodian (Inventory, Issuance & Inspection)', 'Can Record IAR · Issue RIS/ICS/PAR · Inspect Disposals'],
+  approver: ['Role 5: Approving Authority (Delegated Scopes + Maker-Checker)', 'Can Authorize Disposals & Approve Transactions']
+};
+
+function showScreen(id, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.sidebar .nav-link').forEach(a => a.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (el) el.classList.add('active');
+}
+
+function updateRoleBanner() {
+  const key = document.getElementById('roleSelect').value;
+  document.getElementById('roleBannerText').textContent = roleMeta[key][0];
+  document.getElementById('roleGateBadge').textContent = roleMeta[key][1];
+}
+
+function showToast(msg) {
+  document.getElementById('toastMsg').textContent = msg;
+  bootstrap.Toast.getOrCreateInstance(document.getElementById('liveToast')).show();
+}
+
+function validatePpmp() {
+  const role = document.getElementById('roleSelect').value;
+  if (role !== 'procurement') {
+    showToast('RBAC Gate: Switch to Role 3 (Procurement / BAC Personnel) to validate PPMP-2026-016.');
+    return;
+  }
+  const el = document.getElementById('ppmp16Status');
+  el.className = 'badge bg-success-subtle text-success border border-success-subtle';
+  el.textContent = 'Validated · Ready for Review';
+  showToast('PPMP-2026-016 validated and logged to ppmp_reviews.');
+}
+
+function authorizeDisposal() {
+  const role = document.getElementById('roleSelect').value;
+  if (role !== 'approver') {
+    showToast('Authorization Gate Blocked: Only Role 5 (Approving Authority) can authorize disposal!');
+    return;
+  }
+  const el = document.getElementById('disposalStatus');
+  el.className = 'badge bg-success-subtle text-success border border-success-subtle';
+  el.textContent = 'Authorized · Ready for Execution';
+  showToast('IIRUP-2026-001 authorized by Approving Authority & logged to approval_logs.');
+}
+
+document.getElementById('protoThemeToggle').addEventListener('click', function () {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  document.getElementById('protoThemeIcon').className = next === 'dark' ? 'bi bi-sun-fill text-warning' : 'bi bi-moon-stars';
+});
+</script>
+</body>
+</html>

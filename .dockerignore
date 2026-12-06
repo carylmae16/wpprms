@@ -1,0 +1,40 @@
+# Confidential local environment and databases
+.env
+.env.*
+!.env.example
+database/*.sqlite
+database/*.sqlite-*
+
+# Reinstalled during Docker build
+/vendor
+/node_modules
+
+# Generated caches, logs, and local private files
+bootstrap/cache/*.php
+storage/logs/*.log
+storage/pail
+storage/app/private/*
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+public/build
+public/hot
+public/storage
+.phpunit.result.cache
+.phpunit.cache
+
+# Version control, archives, and AI/IDE dev-support files
+.git
+.gitignore
+.claude
+CLAUDE.md
+AGENTS.md
+.mcp.json
+boost.json
+.vscode
+.idea
+.cursor
+.codex
+.DS_Store
+Thumbs.db
+*.zip
