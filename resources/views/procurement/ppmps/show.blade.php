@@ -334,7 +334,7 @@
         @endif
 
         <div class="card">
-            <div class="card-header fw-semibold">Metadata &amp; Purpose</div>
+            <div class="card-header fw-semibold">PPMP Details &amp; Purpose</div>
             <div class="card-body small d-grid gap-2">
                 <div class="d-flex justify-content-between"><span class="text-muted">Validation Status</span><span class="badge {{ $validationMeta['badge'] }}">{{ $validationMeta['label'] }}</span></div>
                 <div class="d-flex justify-content-between"><span class="text-muted">Prepared By</span><strong class="text-dark">{{ $ppmp->preparedBy?->name }}</strong></div>
