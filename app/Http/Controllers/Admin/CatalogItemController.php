@@ -99,7 +99,7 @@ class CatalogItemController extends Controller
     {
         $validated = $request->validate([
             'category_id' => ['required', 'exists:item_categories,id'],
-            'item_code' => ['required', 'string', 'max:60', 'unique:catalog_items,item_code'],
+            'item_code' => ['nullable', 'string', 'max:60', 'unique:catalog_items,item_code'],
             'name' => ['required', 'string', 'max:255'],
             'specifications' => ['nullable', 'string'],
             'unit_of_measure' => ['required', 'string', 'max:50'],
@@ -118,6 +118,11 @@ class CatalogItemController extends Controller
 
         $item = DB::transaction(function () use ($request, $validated, $user, $hasPricingMeta): CatalogItem {
             $payload = collect($validated)->except('supporting_document')->all();
+            $manualCode = trim((string) ($payload['item_code'] ?? ''));
+            $payload['item_code'] = $manualCode !== ''
+                ? $manualCode
+                : $this->generateNextItemCode($payload['item_type']);
+
             $item = CatalogItem::create($payload + [
                 'is_active' => true,
                 'price_reviewed_at' => $hasPricingMeta ? now() : null,
@@ -162,7 +167,34 @@ class CatalogItemController extends Controller
         });
 
         return redirect()->route('catalog.index')
-            ->with('status', "Catalog item {$item->name} added with pricing record.");
+            ->with('status', "Catalog item {$item->name} ({$item->item_code}) added with pricing record.");
+    }
+
+    protected function generateNextItemCode(string $itemType): string
+    {
+        $prefix = match ($itemType) {
+            CatalogItem::TYPE_PPE => 'PPE',
+            CatalogItem::TYPE_SEMI_EXPENDABLE => 'SEMI',
+            default => 'SUP',
+        };
+
+        $existingCodes = CatalogItem::where('item_code', 'like', "{$prefix}-%")
+            ->pluck('item_code');
+
+        $maxNumber = 0;
+        foreach ($existingCodes as $code) {
+            if (preg_match('/^'.preg_quote($prefix, '/').'-(\d+)$/', (string) $code, $matches)) {
+                $maxNumber = max($maxNumber, (int) $matches[1]);
+            }
+        }
+
+        $next = $maxNumber + 1;
+        do {
+            $candidate = sprintf('%s-%04d', $prefix, $next);
+            $next++;
+        } while (CatalogItem::where('item_code', $candidate)->exists());
+
+        return $candidate;
     }
 
     public function update(Request $request, CatalogItem $catalogItem): RedirectResponse

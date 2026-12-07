@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\CatalogItem;
+use App\Models\ItemCategory;
 use App\Models\OrganizationalUnit;
 use App\Models\Ppmp;
 use App\Models\Role;
@@ -124,5 +125,62 @@ class ModuleFilteringTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.audit-logs.index', ['user_id' => $admin->id]))
             ->assertOk();
+    }
+
+    public function test_catalog_item_code_auto_generates_when_left_blank_and_accepts_manual_override(): void
+    {
+        $admin = User::where('email', 'admin@wpprms.local')->firstOrFail();
+        $category = ItemCategory::firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('catalog.store'), [
+                'category_id' => $category->id,
+                'item_code' => '',
+                'name' => 'Auto Coded Stapler',
+                'unit_of_measure' => 'piece',
+                'item_type' => CatalogItem::TYPE_CONSUMABLE,
+                'default_unit_cost' => 150,
+                'reorder_level' => 5,
+            ])
+            ->assertRedirect(route('catalog.index'));
+
+        $this->assertDatabaseHas('catalog_items', [
+            'name' => 'Auto Coded Stapler',
+            'item_code' => 'SUP-0003',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('catalog.store'), [
+                'category_id' => $category->id,
+                'item_code' => '',
+                'name' => 'Auto Coded Projector',
+                'unit_of_measure' => 'unit',
+                'item_type' => CatalogItem::TYPE_PPE,
+                'default_unit_cost' => 65000,
+                'reorder_level' => 0,
+            ])
+            ->assertRedirect(route('catalog.index'));
+
+        $this->assertDatabaseHas('catalog_items', [
+            'name' => 'Auto Coded Projector',
+            'item_code' => 'PPE-0002',
+        ]);
+
+        $this->actingAs($admin)
+            ->post(route('catalog.store'), [
+                'category_id' => $category->id,
+                'item_code' => 'PSDBM-9999',
+                'name' => 'Manual Code Item',
+                'unit_of_measure' => 'box',
+                'item_type' => CatalogItem::TYPE_SEMI_EXPENDABLE,
+                'default_unit_cost' => 5000,
+                'reorder_level' => 1,
+            ])
+            ->assertRedirect(route('catalog.index'));
+
+        $this->assertDatabaseHas('catalog_items', [
+            'name' => 'Manual Code Item',
+            'item_code' => 'PSDBM-9999',
+        ]);
     }
 }

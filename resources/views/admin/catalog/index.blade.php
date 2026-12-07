@@ -136,8 +136,8 @@
                         </select>
                     </div>
                     <div class="mb-2">
-                        <label class="form-label small fw-semibold">Item Code</label>
-                        <input type="text" name="item_code" value="{{ old('item_code') }}" class="form-control form-control-sm" placeholder="e.g., PPE-0002" required>
+                        <label class="form-label small fw-semibold">Item Code <span class="text-muted fw-normal">(Optional — auto-generated if blank)</span></label>
+                        <input type="text" name="item_code" value="{{ old('item_code') }}" class="form-control form-control-sm" placeholder="Leave blank to auto-generate (e.g., SUP-0003)">
                     </div>
                     <div class="mb-2">
                         <label class="form-label small fw-semibold">Item Name</label>
