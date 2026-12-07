@@ -52,9 +52,11 @@
     </div>
 </div>
 
-<!-- 4 KPI Stat Cards -->
+<!-- KPI Stat Cards -->
+@php $kpiColClass = auth()->user()->hasPermission('users.view') ? 'col-sm-6 col-xl-3' : 'col-sm-6 col-xl-4'; @endphp
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+    @canperm('users.view')
+    <div class="{{ $kpiColClass }}">
         <div class="card kpi-card h-100">
             <div class="card-body d-flex align-items-start justify-content-between gap-3">
                 <div>
@@ -70,8 +72,9 @@
             </div>
         </div>
     </div>
+    @endcanperm
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="{{ $kpiColClass }}">
         <div class="card kpi-card h-100">
             <div class="card-body d-flex align-items-start justify-content-between gap-3">
                 <div>
@@ -88,7 +91,7 @@
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="{{ $kpiColClass }}">
         <div class="card kpi-card h-100">
             <div class="card-body d-flex align-items-start justify-content-between gap-3">
                 <div>
@@ -107,7 +110,7 @@
         </div>
     </div>
 
-    <div class="col-sm-6 col-xl-3">
+    <div class="{{ $kpiColClass }}">
         <div class="card kpi-card h-100">
             <div class="card-body d-flex align-items-start justify-content-between gap-3">
                 <div>
@@ -177,8 +180,9 @@
         </div>
     </div>
 
-    <!-- Bar Breakdown: 5 Primary Roles & Permission Scope -->
+    <!-- Admin RBAC Coverage OR Role-Specific Operational Summary -->
     <div class="col-lg-7">
+        @canperm('roles.view')
         <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <div class="d-flex align-items-center gap-2">
@@ -213,6 +217,46 @@
                 @endforeach
             </div>
         </div>
+        @else
+        <div class="card h-100">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="bi bi-person-badge-fill text-success"></i>
+                    <span class="fw-semibold">Your Authorized Workspace Scope</span>
+                </div>
+                <span class="badge bg-success-subtle text-success border border-success-subtle">{{ $user->role?->name }}</span>
+            </div>
+            <div class="card-body d-flex flex-column justify-content-between gap-3 small">
+                <div class="p-3 rounded-3 bg-light border">
+                    <div class="fw-semibold text-dark mb-1">{{ $user->employee?->organizationalUnit?->name ?? 'Assigned Institutional Unit' }}</div>
+                    <div class="text-muted">{{ $user->role?->description }}</div>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    @canperm('ppmp.view')
+                        <a href="{{ route('ppmps.index') }}" class="btn btn-sm btn-success"><i class="bi bi-file-earmark-text me-1"></i>PPMP Management</a>
+                    @endcanperm
+                    @canperm('app.view')
+                        <a href="{{ route('apps.index') }}" class="btn btn-sm btn-outline-success"><i class="bi bi-layers me-1"></i>APP Consolidation</a>
+                    @endcanperm
+                    @canperm('pr.view')
+                        <a href="{{ route('prs.index') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-cart-check me-1"></i>Procurement Requests</a>
+                    @endcanperm
+                    @canperm('po.view')
+                        <a href="{{ route('pos.index') }}" class="btn btn-sm btn-outline-primary"><i class="bi bi-receipt-cutoff me-1"></i>Purchase Orders</a>
+                    @endcanperm
+                    @canperm('delivery.create', 'iar.process', 'iar.approve')
+                        <a href="{{ route('deliveries.index') }}" class="btn btn-sm btn-outline-warning text-dark"><i class="bi bi-clipboard-check me-1"></i>Deliveries &amp; IAR</a>
+                    @endcanperm
+                    @canperm('issuance_request.view', 'issuance.view')
+                        <a href="{{ route('issuances.index') }}" class="btn btn-sm btn-outline-dark"><i class="bi bi-person-badge me-1"></i>Issuance (RIS/ICS/PAR)</a>
+                    @endcanperm
+                    @canperm('disposal.view')
+                        <a href="{{ route('disposals.index') }}" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash3 me-1"></i>Disposal</a>
+                    @endcanperm
+                </div>
+            </div>
+        </div>
+        @endcanperm
     </div>
 </div>
 
