@@ -31,14 +31,17 @@
     <div class="{{ auth()->user()->hasPermission('ppmp.create') ? 'col-lg-8' : 'col-12' }}">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
-                    <select name="status" class="form-select form-select-sm" style="width: 190px;">
+                <form method="GET" action="{{ route('ppmps.index') }}" class="d-flex flex-wrap align-items-center gap-2">
+                    <select name="status" class="form-select form-select-sm" style="width: 190px;" onchange="this.form.submit()">
                         <option value="">All Statuses</option>
                         @foreach (['draft', 'submitted', 'returned', 'validated', 'approved', 'consolidated'] as $st)
                             <option value="{{ $st }}" @selected(request('status') === $st)>{{ ucfirst($st) }}</option>
                         @endforeach
                     </select>
                     <button type="submit" class="btn btn-sm btn-outline-secondary px-3">Filter</button>
+                    @if (request()->filled('status'))
+                        <a href="{{ route('ppmps.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">Reset</a>
+                    @endif
                 </form>
                 <span class="small text-muted">{{ $ppmps->total() }} {{ Str::plural('PPMP', $ppmps->total()) }}</span>
             </div>

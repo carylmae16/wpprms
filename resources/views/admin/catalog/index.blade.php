@@ -9,24 +9,27 @@
     <div class="{{ auth()->user()->hasPermission('catalog.create') ? 'col-lg-8' : 'col-12' }}">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+                <form method="GET" action="{{ route('catalog.index') }}" class="d-flex flex-wrap align-items-center gap-2">
                     <div class="input-group input-group-sm" style="width: 210px;">
                         <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
-                        <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="Code, name, or source...">
+                        <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="Code, name, RIS/ICS/PAR...">
                     </div>
-                    <select name="item_type" class="form-select form-select-sm" style="width: 185px;">
+                    <select name="item_type" class="form-select form-select-sm" style="width: 185px;" onchange="this.form.submit()">
                         <option value="">All Classifications</option>
                         <option value="consumable" @selected(request('item_type') === 'consumable')>Consumable (RIS)</option>
                         <option value="semi_expendable" @selected(request('item_type') === 'semi_expendable')>Semi-Expendable (ICS)</option>
                         <option value="ppe" @selected(request('item_type') === 'ppe')>PPE Equipment (PAR)</option>
                     </select>
-                    <select name="pricing_status" class="form-select form-select-sm" style="width: 185px;">
+                    <select name="pricing_status" class="form-select form-select-sm" style="width: 185px;" onchange="this.form.submit()">
                         <option value="">All Pricing Statuses</option>
                         <option value="verified" @selected(request('pricing_status') === 'verified')>Verified Reference</option>
                         <option value="missing_reference" @selected(request('pricing_status') === 'missing_reference')>Needs Verification</option>
                         <option value="outdated" @selected(request('pricing_status') === 'outdated')>Outdated (&gt; {{ $priceValidityDays }}d)</option>
                     </select>
                     <button type="submit" class="btn btn-sm btn-outline-secondary px-3">Filter</button>
+                    @if (request()->filled('search') || request()->filled('item_type') || request()->filled('pricing_status'))
+                        <a href="{{ route('catalog.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">Reset</a>
+                    @endif
                 </form>
                 <span class="small text-muted">{{ $items->total() }} items</span>
             </div>

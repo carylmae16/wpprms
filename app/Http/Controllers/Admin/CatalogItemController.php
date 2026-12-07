@@ -36,10 +36,24 @@ class CatalogItemController extends Controller
         ]);
 
         if ($search = $request->string('search')->trim()->toString()) {
-            $query->where(function ($q) use ($search) {
+            $lower = strtolower($search);
+            $coaMap = [
+                'ris' => CatalogItem::TYPE_CONSUMABLE,
+                'ics' => CatalogItem::TYPE_SEMI_EXPENDABLE,
+                'par' => CatalogItem::TYPE_PPE,
+            ];
+
+            $query->where(function ($q) use ($search, $lower, $coaMap) {
                 $q->where('item_code', 'like', "%{$search}%")
                     ->orWhere('name', 'like', "%{$search}%")
-                    ->orWhere('pricing_source_name', 'like', "%{$search}%");
+                    ->orWhere('specifications', 'like', "%{$search}%")
+                    ->orWhere('item_type', 'like', "%{$search}%")
+                    ->orWhere('pricing_source_name', 'like', "%{$search}%")
+                    ->orWhereHas('category', fn ($cat) => $cat->where('name', 'like', "%{$search}%"));
+
+                if (isset($coaMap[$lower])) {
+                    $q->orWhere('item_type', $coaMap[$lower]);
+                }
             });
         }
 

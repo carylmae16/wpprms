@@ -35,8 +35,8 @@ class PpmpController extends Controller
             ->withCount('items')
             ->latest('id');
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->string('status'));
+        if ($status = $request->string('status')->trim()->toString()) {
+            $query->where('status', $status);
         }
 
         if ($user->role?->slug === 'requesting_office' && $user->employee?->organizational_unit_id) {

@@ -7,19 +7,19 @@
 @section('content')
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+        <form method="GET" action="{{ route('admin.users.index') }}" class="d-flex flex-wrap align-items-center gap-2">
             <div class="input-group input-group-sm" style="width: 240px;">
                 <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
                 <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="Search name or email...">
             </div>
-            <select name="role_id" class="form-select form-select-sm" style="width: 230px;">
+            <select name="role_id" class="form-select form-select-sm" style="width: 230px;" onchange="this.form.submit()">
                 <option value="">All Primary Roles</option>
                 @foreach ($roles as $role)
                     <option value="{{ $role->id }}" @selected(request('role_id') == $role->id)>{{ $role->name }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn btn-sm btn-outline-secondary px-3">Filter</button>
-            @if (request()->hasAny(['search', 'role_id']))
+            @if (request()->filled('search') || request()->filled('role_id'))
                 <a href="{{ route('admin.users.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">Reset</a>
             @endif
         </form>

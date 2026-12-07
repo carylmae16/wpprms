@@ -7,18 +7,21 @@
 @section('content')
 <div class="card">
     <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-3">
-        <form method="GET" class="d-flex flex-wrap align-items-center gap-2">
+        <form method="GET" action="{{ route('admin.audit-logs.index') }}" class="d-flex flex-wrap align-items-center gap-2">
             <div class="input-group input-group-sm" style="width: 260px;">
                 <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
                 <input type="text" name="action" value="{{ request('action') }}" class="form-control border-start-0" placeholder="Filter action (e.g., auth.login)...">
             </div>
-            <select name="user_id" class="form-select form-select-sm" style="width: 220px;">
+            <select name="user_id" class="form-select form-select-sm" style="width: 220px;" onchange="this.form.submit()">
                 <option value="">All Users</option>
                 @foreach ($users as $u)
                     <option value="{{ $u->id }}" @selected(request('user_id') == $u->id)>{{ $u->name }}</option>
                 @endforeach
             </select>
             <button type="submit" class="btn btn-sm btn-outline-secondary px-3">Filter</button>
+            @if (request()->filled('action') || request()->filled('user_id'))
+                <a href="{{ route('admin.audit-logs.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">Reset</a>
+            @endif
         </form>
         <span class="badge bg-light text-secondary border">
             <i class="bi bi-lock-fill me-1 text-success"></i>Tamper-Protected Ledger

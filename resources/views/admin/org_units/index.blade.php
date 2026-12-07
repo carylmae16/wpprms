@@ -9,12 +9,15 @@
     <div class="{{ auth()->user()->hasPermission('org_units.create') ? 'col-lg-8' : 'col-12' }}">
         <div class="card">
             <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
-                <form method="GET" class="d-flex align-items-center gap-2">
+                <form method="GET" action="{{ route('admin.org-units.index') }}" class="d-flex flex-wrap align-items-center gap-2">
                     <div class="input-group input-group-sm" style="width: 240px;">
                         <span class="input-group-text bg-white text-muted"><i class="bi bi-search"></i></span>
                         <input type="text" name="search" value="{{ request('search') }}" class="form-control border-start-0" placeholder="Search code or unit name...">
                     </div>
                     <button type="submit" class="btn btn-sm btn-outline-secondary px-3">Search</button>
+                    @if (request()->filled('search'))
+                        <a href="{{ route('admin.org-units.index') }}" class="btn btn-sm btn-link text-muted text-decoration-none">Reset</a>
+                    @endif
                 </form>
                 <span class="small text-muted">{{ $units->total() }} units</span>
             </div>
